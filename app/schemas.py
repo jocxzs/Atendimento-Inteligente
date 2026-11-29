@@ -36,7 +36,16 @@ class AnaliseIA(BaseModel):
     confianca: float = Field(..., ge=0, le=1)
 
 
+class StatusProcessamento(str, Enum):
+    ANALISADO = "analisado"
+    RESPOSTA_AUTOMATICA = "resposta_automatica"
+    DESCARTADO = "descartado"
+
+
 class AtendimentoSaida(BaseModel):
     telefone: str
     mensagem_original: str
-    analise: AnaliseIA
+    status: StatusProcessamento
+    motivo: str | None = None
+    resposta_automatica: str | None = None
+    analise: AnaliseIA | None = None

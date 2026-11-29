@@ -64,6 +64,5 @@ app/
 
 - [x] Estrutura base e contrato do JSON
 - [ ] Integração com o Gemini (saída estruturada)
-- [ ] Persistência (SQLite)
-- [ ] Triagem humana para baixa confiança
+- [ ] Sinalização de triagem humana para baixa confiança
 - [ ] Webhook do WhatsApp Cloud API
