@@ -1,16 +1,24 @@
 from app.schemas import (
     AnaliseIA, Departamento, Urgencia, Sentimento,
 )
+from google import genai
+from google.genai import types
+from app.config import settings
 
 
 def analisar_mensagem(texto: str) -> AnaliseIA:
-    # TODO (Parte 4): trocar por chamada ao Gemini com saída estruturada
-    return AnaliseIA(
-        departamento=Departamento.OUTROS,
-        categoria="nao_classificado",
-        urgencia=Urgencia.MEDIA,
-        sentimento=Sentimento.NEUTRO,
-        resumo=texto[:100],
-        resposta_sugerida="Olá! Recebemos sua mensagem e vamos te ajudar em breve.",
-        confianca=0.0,
+    # 1. Inicializa o cliente (com 'C' maiúsculo)
+    # Se a chave não estiver na variável de ambiente GEMINI_API_KEY, passe api_key=settings.gemini_api_key
+    client = genai.Client(api_key=settings.gemini_api_key)
+
+    # 2. Faz a chamada passando o schema do Pydantic diretamente em 'config'
+    response = client.models.generate_content(
+        model=settings.gemini_model,
+        contents=f"Analise a seguinte mensagem de atendimento ao cliente: {texto}",
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=AnaliseIA,  # O SDK lê automaticamente os campos e Enums do seu BaseModel
+        ),
     )
+    # 3. O SDK já retorna o objeto validado em 'response.parsed'
+    return response.parsed
