@@ -49,6 +49,21 @@ curl -X POST http://localhost:8000/mensagens \
   -d '{"telefone": "5519999999999", "texto": "Fui cobrado duas vezes no cartão!"}'
 ```
 
+## Testes
+
+Não chamam o Gemini, então não gastam token nem precisam de chave de API.
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -v
+```
+
+| Arquivo | O que testa |
+|---|---|
+| `tests/test_pre_processamento.py` | Regras de limpeza, respostas automáticas, descartes, duplicadas e limite por minuto |
+| `tests/test_schemas.py` | Contrato do JSON (departamentos, limites de confiança, campos obrigatórios) |
+| `tests/test_api.py` | API de ponta a ponta, incluindo a prova de que a IA só é chamada quando necessário |
+
 ## Estrutura
 
 ```
@@ -57,12 +72,15 @@ app/
 ├── config.py            # variáveis de ambiente
 ├── schemas.py           # contrato do JSON (Pydantic)
 ├── routers/mensagens.py # POST /mensagens
-└── services/ia_service.py  # análise da mensagem (stub → Gemini)
+├── services/ia_service.py  # análise da mensagem (stub → Gemini)
+└── services/pre_processamento.py  # regras antes da IA
+tests/                   # testes automatizados
 ```
 
 ## Roadmap
 
 - [x] Estrutura base e contrato do JSON
+- [x] Pré-processamento e testes automatizados
 - [ ] Integração com o Gemini (saída estruturada)
 - [ ] Sinalização de triagem humana para baixa confiança
 - [ ] Webhook do WhatsApp Cloud API
